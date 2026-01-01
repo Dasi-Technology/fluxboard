@@ -3,7 +3,6 @@ use log::info;
 use std::io;
 use std::sync::Arc;
 
-mod auth_middleware;
 mod config;
 mod db;
 mod error;
@@ -15,7 +14,7 @@ mod utils;
 
 use config::Config;
 use db::init_pool;
-use services::{AiService, S3Service};
+use services::AiService;
 
 #[actix_web::main]
 async fn main() -> io::Result<()> {
@@ -58,13 +57,6 @@ async fn main() -> io::Result<()> {
         Arc::new(AiService::new(key))
     });
 
-    // Initialize S3 service
-    let s3_service = S3Service::new(&config)
-        .await
-        .expect("Failed to initialize S3 service");
-    let s3_service = Arc::new(s3_service);
-    info!("S3 service initialized");
-
     // Start HTTP server
     let config_clone = config.clone();
     HttpServer::new(move || {
@@ -73,7 +65,6 @@ async fn main() -> io::Result<()> {
             .allowed_origin("http://localhost:3000")
             .allowed_methods(vec!["GET", "POST", "PUT", "PATCH", "DELETE"])
             .allowed_headers(vec![
-                actix_web::http::header::AUTHORIZATION,
                 actix_web::http::header::ACCEPT,
                 actix_web::http::header::CONTENT_TYPE,
                 actix_web::http::header::HeaderName::from_static("x-board-password"),
@@ -94,9 +85,7 @@ async fn main() -> io::Result<()> {
             // Share SSE manager across all handlers
             .app_data(web::Data::new(sse_manager.clone()))
             // Share config across all handlers
-            .app_data(web::Data::new(config_clone.clone()))
-            // Share S3 service across all handlers
-            .app_data(web::Data::new(s3_service.clone()));
+            .app_data(web::Data::new(config_clone.clone()));
 
         // Add AI service if available
         if let Some(ref ai_svc) = ai_service {
@@ -110,7 +99,7 @@ async fn main() -> io::Result<()> {
             .wrap(cors)
             // Health check endpoint
             .route("/health", web::get().to(health_check))
-            // Configure API routes (including SSE and auth)
+            // Configure API routes
             .configure(handlers::configure_routes)
     })
     .bind((config.server_host.as_str(), config.server_port))?

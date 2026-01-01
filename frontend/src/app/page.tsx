@@ -7,29 +7,23 @@ import { Input } from "@/components/ui/input";
 import { CreateBoardDialog } from "@/components/dialogs/create-board-dialog";
 import { Toast } from "@/components/shared/toast";
 import { useUIStore } from "@/store/ui-store";
-import { useAuthStore } from "@/store/auth-store";
 import {
   getRecentBoardsLimited,
   searchRecentBoards,
   type RecentBoard,
 } from "@/lib/recent-boards";
-import { Search, Github, LogIn, Terminal } from "lucide-react";
-import { AuthDialog } from "@/components/auth/auth-dialog";
-import { UserMenu } from "@/components/auth/user-menu";
+import { Search, Github, Terminal } from "lucide-react";
 
 export default function Home() {
   const { openCreateBoardDialog } = useUIStore();
-  const { isAuthenticated, checkAuth } = useAuthStore();
   const [recentBoards, setRecentBoards] = useState<RecentBoard[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [mounted, setMounted] = useState(false);
-  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     setRecentBoards(getRecentBoardsLimited());
-    checkAuth();
-  }, [checkAuth]);
+  }, []);
 
   // Handle search
   useEffect(() => {
@@ -59,24 +53,6 @@ export default function Home() {
     <>
       <main className="min-h-screen bg-background p-4 md:p-8">
         <div className="max-w-4xl mx-auto space-y-8">
-          {/* Header */}
-          {mounted && (
-            <div className="fixed top-4 right-4 z-50">
-              {isAuthenticated ? (
-                <UserMenu />
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsAuthDialogOpen(true)}
-                >
-                  <LogIn className="h-4 w-4" />
-                  <span>login</span>
-                </Button>
-              )}
-            </div>
-          )}
-
           {/* ASCII Art Header */}
           <div className="text-center pt-8 md:pt-16">
             <pre className="text-primary text-xs md:text-sm leading-tight inline-block text-left">
@@ -205,10 +181,6 @@ export default function Home() {
       </main>
 
       <CreateBoardDialog />
-      <AuthDialog
-        isOpen={isAuthDialogOpen}
-        onClose={() => setIsAuthDialogOpen(false)}
-      />
       <Toast />
     </>
   );

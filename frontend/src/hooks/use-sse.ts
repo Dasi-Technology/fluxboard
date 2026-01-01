@@ -6,7 +6,6 @@ import type {
   Column,
   Card,
   BoardLabel,
-  CardAttachment,
 } from "@/lib/types";
 
 export const useSSE = (shareToken: string | null) => {
@@ -29,8 +28,6 @@ export const useSSE = (shareToken: string | null) => {
     deleteBoardLabel,
     assignLabelToCard,
     unassignLabelFromCard,
-    addAttachment,
-    removeAttachment,
   } = useBoardStore();
 
   useEffect(() => {
@@ -149,19 +146,6 @@ export const useSSE = (shareToken: string | null) => {
           break;
         }
 
-        case "attachment_created": {
-          const { card_id, attachment } = event;
-          const cardAttachment = attachment as CardAttachment;
-          addAttachment(card_id, cardAttachment);
-          break;
-        }
-
-        case "attachment_deleted": {
-          const { card_id, attachment_id } = event;
-          removeAttachment(card_id, attachment_id);
-          break;
-        }
-
         default:
           console.warn("[useSSE] Unknown event type:", event);
       }
@@ -203,8 +187,6 @@ export const useSSE = (shareToken: string | null) => {
     deleteBoardLabel,
     assignLabelToCard,
     unassignLabelFromCard,
-    addAttachment,
-    removeAttachment,
   ]);
 
   return {

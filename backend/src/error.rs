@@ -103,12 +103,5 @@ impl From<actix_web::Error> for AppError {
     }
 }
 
-/// Convert validator::ValidationErrors to AppError
-impl From<validator::ValidationErrors> for AppError {
-    fn from(err: validator::ValidationErrors) -> Self {
-        AppError::ValidationError(format!("Validation failed: {}", err))
-    }
-}
-
 /// Type alias for Result with AppError
 pub type AppResult<T> = Result<T, AppError>;
