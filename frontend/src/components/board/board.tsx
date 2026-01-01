@@ -163,8 +163,12 @@ export function Board() {
 
   if (!board) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <p className="text-muted-foreground">No board data available</p>
+      <div className="flex items-center justify-center h-full bg-background">
+        <div className="text-center border border-primary/20 p-6">
+          <p className="text-muted-foreground">
+            <span className="text-secondary">WARN:</span> no board data available
+          </p>
+        </div>
       </div>
     );
   }
@@ -179,7 +183,7 @@ export function Board() {
       >
         <div
           ref={boardRef}
-          className="flex-1 overflow-x-auto overflow-y-hidden relative h-full"
+          className="flex-1 overflow-x-auto overflow-y-hidden relative h-full bg-background"
           onMouseMove={handleMouseMove}
           onClick={handleClick}
           onMouseDown={handleMouseDown}

@@ -20,26 +20,37 @@ export function Toast() {
   if (!toast) return null;
 
   const icons = {
-    success: <CheckCircle className="h-5 w-5 text-green-600" />,
-    error: <AlertCircle className="h-5 w-5 text-red-600" />,
-    info: <Info className="h-5 w-5 text-blue-600" />,
+    success: <CheckCircle className="h-4 w-4 text-primary" />,
+    error: <AlertCircle className="h-4 w-4 text-destructive" />,
+    info: <Info className="h-4 w-4 text-secondary" />,
   };
 
-  const bgColors = {
-    success: "bg-green-50 border-green-200",
-    error: "bg-red-50 border-red-200",
-    info: "bg-blue-50 border-blue-200",
+  const borderColors = {
+    success: "border-primary/50",
+    error: "border-destructive/50",
+    info: "border-secondary/50",
+  };
+
+  const prefixes = {
+    success: "OK:",
+    error: "ERR:",
+    info: "INFO:",
   };
 
   return (
     <div className="fixed bottom-4 right-4 z-50 animate-in slide-in-from-bottom-5">
       <div
-        className={`flex items-center gap-3 p-4 rounded-lg border shadow-lg max-w-md ${
-          bgColors[toast.type]
+        className={`flex items-center gap-3 p-3 border bg-card max-w-md ${
+          borderColors[toast.type]
         }`}
       >
         {icons[toast.type]}
-        <p className="flex-1 text-sm font-medium">{toast.message}</p>
+        <p className="flex-1 text-sm">
+          <span className={toast.type === "error" ? "text-destructive" : toast.type === "success" ? "text-primary" : "text-secondary"}>
+            {prefixes[toast.type]}
+          </span>{" "}
+          <span className="text-foreground">{toast.message}</span>
+        </p>
         <Button
           variant="ghost"
           size="icon"

@@ -16,9 +16,10 @@ import { useUIStore } from "@/store/ui-store";
 import { useAuthStore } from "@/store/auth-store";
 import { addRecentBoard } from "@/lib/recent-boards";
 import { Button } from "@/components/ui/button";
-import { Tag, Lock, Unlock } from "lucide-react";
+import { Tag, Lock, Unlock, Home } from "lucide-react";
 import { isBoardOwner, getBoardPassword } from "@/lib/board-passwords";
 import { setBoardLockState } from "@/lib/api";
+import Link from "next/link";
 
 interface BoardPageProps {
   params: {
@@ -89,10 +90,12 @@ export default function BoardPage({ params }: BoardPageProps) {
   // Show loader while loading or if we haven't loaded successfully yet
   if (isLoading || (!board && !error)) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-slate-100">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-900 mx-auto"></div>
-          <p className="mt-4 text-slate-600">Loading board...</p>
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="text-center border border-primary/30 p-8 bg-card">
+          <div className="text-primary text-2xl mb-4 terminal-spinner"></div>
+          <p className="text-muted-foreground">
+            <span className="text-primary">&gt;</span> loading board...
+          </p>
         </div>
       </div>
     );
@@ -101,20 +104,23 @@ export default function BoardPage({ params }: BoardPageProps) {
   // Only show "Board Not Found" if there's an error or no board after loading
   if (error || !board) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-slate-100">
-        <div className="text-center max-w-md">
-          <h1 className="text-2xl font-bold text-slate-900 mb-2">
-            Board Not Found
-          </h1>
-          <p className="text-slate-600 mb-6">
-            {error || "The board you're looking for doesn't exist."}
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="text-center max-w-md border border-destructive/50 p-8 bg-card">
+          <pre className="text-destructive text-sm mb-4">
+{`╔═══════════════════════════╗
+║     ERROR: 404            ║
+║     Board Not Found       ║
+╚═══════════════════════════╝`}
+          </pre>
+          <p className="text-muted-foreground mb-6 text-sm">
+            {error || "The requested board does not exist in the database."}
           </p>
-          <a
-            href="/"
-            className="inline-block px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800"
-          >
-            Create New Board
-          </a>
+          <Link href="/">
+            <Button>
+              <Home className="h-4 w-4 mr-2" />
+              &gt; return_home
+            </Button>
+          </Link>
         </div>
       </div>
     );
@@ -122,18 +128,22 @@ export default function BoardPage({ params }: BoardPageProps) {
 
   return (
     <>
-      <div className="flex flex-col h-screen bg-slate-100">
+      <div className="flex flex-col h-screen bg-background">
         {/* Header */}
-        <header className="bg-white border-b border-slate-200 px-4 md:px-6 py-2 md:py-4">
+        <header className="bg-card border-b border-primary/30 px-4 md:px-6 py-2 md:py-3">
           <div className="flex flex-col gap-3 max-w-[2000px] mx-auto">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex-1 min-w-0">
-                <h1 className="text-lg md:text-2xl font-bold text-slate-900 truncate">
-                  {board?.title}
+              <div className="flex-1 min-w-0 flex items-center gap-3">
+                <Link href="/" className="text-muted-foreground hover:text-primary transition-colors">
+                  <Home className="h-4 w-4" />
+                </Link>
+                <span className="text-muted-foreground">/</span>
+                <h1 className="text-sm md:text-base text-primary truncate">
+                  <span className="text-muted-foreground">$</span> {board?.title}
                 </h1>
-                <p className="text-sm text-slate-600 mt-1 hidden md:block">
-                  Real-time collaborative board
-                </p>
+                <code className="text-xs text-muted-foreground bg-muted px-2 py-0.5 hidden md:inline">
+                  {shareToken}
+                </code>
               </div>
               <div className="flex items-center gap-2">
                 {isOwner && (
@@ -142,7 +152,6 @@ export default function BoardPage({ params }: BoardPageProps) {
                     size="sm"
                     onClick={handleToggleLock}
                     disabled={isTogglingLock}
-                    className="flex items-center gap-2"
                     title={board.is_locked ? "Unlock board" : "Lock board"}
                   >
                     {board.is_locked ? (
@@ -151,37 +160,36 @@ export default function BoardPage({ params }: BoardPageProps) {
                       <Unlock className="h-4 w-4" />
                     )}
                     <span className="hidden sm:inline">
-                      {board.is_locked ? "Locked" : "Unlocked"}
+                      {board.is_locked ? "[LOCKED]" : "[UNLOCKED]"}
                     </span>
                   </Button>
                 )}
                 {!isOwner && board.is_locked && (
-                  <div className="flex items-center gap-2 text-sm text-slate-600 px-3 py-1.5 bg-slate-100 rounded-md">
-                    <Lock className="h-4 w-4" />
-                    <span className="hidden sm:inline">Read Only</span>
+                  <div className="flex items-center gap-2 text-xs text-secondary px-2 py-1 border border-secondary/30">
+                    <Lock className="h-3 w-3" />
+                    <span className="hidden sm:inline">[READ_ONLY]</span>
                   </div>
                 )}
                 {board.is_locked && !isOwner ? (
                   <div
-                    className="flex items-center gap-2 text-sm text-slate-600 px-3 py-1.5 bg-slate-100 rounded-md opacity-50 cursor-not-allowed"
+                    className="flex items-center gap-2 text-xs text-muted-foreground px-2 py-1 border border-muted opacity-50 cursor-not-allowed"
                     title="Board is locked - only the owner can manage labels"
                   >
-                    <Tag className="h-4 w-4" />
-                    <span className="hidden sm:inline">Manage Labels</span>
+                    <Tag className="h-3 w-3" />
+                    <span className="hidden sm:inline">labels</span>
                   </div>
                 ) : (
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={openManageLabelsDialog}
-                    className="flex items-center gap-2"
                     title="Manage board labels"
                   >
                     <Tag className="h-4 w-4" />
-                    <span className="hidden sm:inline">Manage Labels</span>
+                    <span className="hidden sm:inline">labels</span>
                   </Button>
                 )}
-                <div className="w-auto md:w-96 flex-shrink-0">
+                <div className="w-auto md:w-80 flex-shrink-0">
                   <ShareLink
                     shareToken={shareToken}
                     isLocked={board.is_locked}
@@ -191,7 +199,7 @@ export default function BoardPage({ params }: BoardPageProps) {
             </div>
 
             {/* Label Filter */}
-            <div className="flex items-center">
+            <div className="flex items-center border-t border-primary/10 pt-2">
               <LabelFilter />
             </div>
           </div>

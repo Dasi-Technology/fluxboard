@@ -27,7 +27,7 @@ export function ShareLink({ shareToken, isLocked = false }: ShareLinkProps) {
 
   return (
     <div className="md:space-y-2">
-      <Label htmlFor="share-link" className="hidden md:block">
+      <Label htmlFor="share-link" className="hidden md:block text-primary text-xs">
         Share Link
       </Label>
       <div className="flex gap-2">
@@ -35,32 +35,31 @@ export function ShareLink({ shareToken, isLocked = false }: ShareLinkProps) {
           id="share-link"
           value={shareUrl}
           readOnly
-          className="hidden md:flex flex-1 text-xs md:text-sm"
+          className="hidden md:flex flex-1 text-xs"
           onClick={(e) => e.currentTarget.select()}
         />
         <Button
           onClick={handleCopy}
           variant={copied ? "default" : "outline"}
-          className="min-w-[80px] md:min-w-[100px] text-xs md:text-sm"
+          size="sm"
+          className="text-xs"
         >
           {copied ? (
             <>
-              <Check className="h-3 w-3 md:h-4 md:w-4 mr-1 md:mr-2" />
-              <span className="hidden sm:inline">Copied!</span>
-              <span className="sm:hidden">✓</span>
+              <Check className="h-3 w-3" />
+              <span className="hidden sm:inline">Copied</span>
             </>
           ) : (
             <>
-              <Copy className="h-3 w-3 md:h-4 md:w-4 mr-1 md:mr-2" />
+              <Copy className="h-3 w-3" />
               <span className="hidden sm:inline">Copy</span>
-              <span className="sm:hidden">📋</span>
             </>
           )}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground hidden md:block">
         {isLocked
-          ? "This board is locked. Only who created the board can make changes."
+          ? "Board is locked. Only the owner can make changes."
           : "Anyone with this link can view and edit this board."}
       </p>
     </div>

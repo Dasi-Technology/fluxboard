@@ -4,7 +4,6 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Pencil, Trash2 } from "lucide-react";
 import type { Card as CardType } from "@/lib/types";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useUIStore } from "@/store/ui-store";
 import { useBoard } from "@/hooks/use-board";
@@ -61,21 +60,21 @@ export function Card({ card, isReadOnly = false }: CardProps) {
       style={style}
       {...(!isReadOnly && attributes)}
       {...(!isReadOnly && listeners)}
-      className={`group relative bg-white border rounded-lg p-2.5 md:p-3 shadow-sm hover:shadow-md transition-all duration-200 ${
+      className={`group relative border border-primary/20 bg-muted/30 p-2.5 md:p-3 transition-all duration-200 hover:border-primary/50 hover:bg-muted/50 ${
         !isReadOnly ? "cursor-move" : "cursor-default"
-      } ${isDragging ? "ring-2 ring-blue-400 ring-offset-2" : ""}`}
+      } ${isDragging ? "ring-1 ring-primary terminal-glow" : ""}`}
       onClick={!isReadOnly ? handleEdit : undefined}
     >
       <div className="flex items-start justify-between gap-1.5 md:gap-2">
-        <h3 className="text-xs md:text-sm font-medium flex-1 break-words">
-          {card.title}
+        <h3 className="text-xs md:text-sm text-foreground flex-1 break-words">
+          <span className="text-muted-foreground opacity-60">&gt;</span> {card.title}
         </h3>
         {!isReadOnly && (
           <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6"
+              className="h-5 w-5"
               onClick={handleEdit}
             >
               <Pencil className="h-3 w-3" />
@@ -83,7 +82,7 @@ export function Card({ card, isReadOnly = false }: CardProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 text-destructive"
+              className="h-5 w-5 text-destructive"
               onClick={handleDelete}
             >
               <Trash2 className="h-3 w-3" />
@@ -93,7 +92,7 @@ export function Card({ card, isReadOnly = false }: CardProps) {
       </div>
 
       {card.description && (
-        <div className="text-xs text-muted-foreground mt-2">
+        <div className="text-xs text-muted-foreground mt-2 pl-3 border-l border-primary/20">
           <MarkdownRenderer content={card.description} />
         </div>
       )}
@@ -101,17 +100,17 @@ export function Card({ card, isReadOnly = false }: CardProps) {
       {card.labels && card.labels.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">
           {card.labels.map((label) => (
-            <Badge
+            <span
               key={label.id}
-              variant="secondary"
-              className="text-xs"
+              className="text-xs px-1.5 py-0.5 border"
               style={{
-                backgroundColor: label.color,
-                color: getContrastColor(label.color),
+                backgroundColor: `${label.color}20`,
+                borderColor: `${label.color}60`,
+                color: label.color,
               }}
             >
-              {label.name}
-            </Badge>
+              [{label.name}]
+            </span>
           ))}
         </div>
       )}
@@ -125,18 +124,4 @@ export function Card({ card, isReadOnly = false }: CardProps) {
       )}
     </div>
   );
-}
-
-// Helper function to determine text color based on background
-function getContrastColor(hexColor: string): string {
-  // Convert hex to RGB
-  const r = parseInt(hexColor.slice(1, 3), 16);
-  const g = parseInt(hexColor.slice(3, 5), 16);
-  const b = parseInt(hexColor.slice(5, 7), 16);
-
-  // Calculate relative luminance
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-
-  // Return black or white based on luminance
-  return luminance > 0.5 ? "#000000" : "#ffffff";
 }

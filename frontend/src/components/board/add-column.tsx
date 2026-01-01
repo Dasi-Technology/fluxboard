@@ -31,25 +31,28 @@ export function AddColumn() {
 
   if (!isAdding) {
     return (
-      <div className="flex-shrink-0 w-80">
+      <div className="flex-shrink-0 w-72 md:w-80">
         <Button
           variant="outline"
-          className="w-full h-full min-h-[100px] border-dashed"
+          className="w-full h-full min-h-[100px] border-dashed border-primary/30 hover:border-primary/60 text-muted-foreground hover:text-primary"
           onClick={() => setIsAdding(true)}
         >
           <Plus className="h-4 w-4 mr-2" />
-          Add column
+          <span>&gt; new_column</span>
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="flex-shrink-0 w-80 bg-muted/50 rounded-lg p-4">
-      <form onSubmit={handleSubmit} className="space-y-2">
+    <div className="flex-shrink-0 w-72 md:w-80 border border-primary/30 bg-card p-4">
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div className="text-xs text-muted-foreground mb-2">
+          <span className="text-primary">$</span> mkdir column/
+        </div>
         <Input
           autoFocus
-          placeholder="Enter column title..."
+          placeholder="> column_name"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           onKeyDown={(e) => {
@@ -60,7 +63,7 @@ export function AddColumn() {
         />
         <div className="flex gap-2">
           <Button type="submit" size="sm" disabled={!title.trim()}>
-            Add column
+            create
           </Button>
           <Button
             type="button"

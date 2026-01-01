@@ -37,11 +37,11 @@ export function AddCard({ columnId }: AddCardProps) {
     return (
       <Button
         variant="ghost"
-        className="w-full justify-start text-muted-foreground hover:text-foreground"
+        className="w-full justify-start text-muted-foreground hover:text-primary text-xs"
         onClick={() => setIsAdding(true)}
       >
-        <Plus className="h-4 w-4 mr-2" />
-        Add a card
+        <Plus className="h-3 w-3 mr-1" />
+        <span>&gt; add_card</span>
       </Button>
     );
   }
@@ -50,7 +50,7 @@ export function AddCard({ columnId }: AddCardProps) {
     <form onSubmit={handleSubmit} className="space-y-2">
       <Input
         autoFocus
-        placeholder="Enter card title..."
+        placeholder="> enter card title..."
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={(e) => {
@@ -58,10 +58,11 @@ export function AddCard({ columnId }: AddCardProps) {
             handleCancel();
           }
         }}
+        className="text-sm"
       />
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={!title.trim()}>
-          Add card
+          add
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={handleCancel}>
           <X className="h-4 w-4" />
